@@ -1,0 +1,59 @@
+<idea-plugin>
+    <id>com.advanced.unittestgenerator</id>
+    <name>Advanced Unit Test Generator</name>
+    <vendor email="support@example.com" url="https://example.com">Advanced Dev Tools</vendor>
+    
+    <description><![CDATA[
+        A smart, AI-powered unit test generator for IntelliJ IDEA. 
+        Select a class or method to auto-generate JUnit 5 tests with Mockito mocks.
+        Features include:
+        <ul>
+            <li>Smart edge-case suggestion</li>
+            <li>Jacoco coverage heatmap overlay</li>
+            <li>Drag-and-drop Scenario Designer</li>
+            <li>Test Quality Score Analyzer</li>
+        </ul>
+    ]]></description>
+
+    <!-- Please see https://plugins.jetbrains.com/docs/intellij/plugin-compatibility.html
+         on how to target different products -->
+    <depends>com.intellij.modules.platform</depends>
+    <depends>com.intellij.modules.java</depends>
+    <depends optional="true" config-file="junit-integration.xml">JUnit</depends>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <!-- Add your extensions here -->
+
+        <!-- Project-level services -->
+        <projectService serviceImplementation="com.advanced.unittestgenerator.services.AIService"/>
+        <projectService serviceImplementation="com.advanced.unittestgenerator.services.TestGenerationService"/>
+        <projectService serviceImplementation="com.advanced.unittestgenerator.services.TestQualityAnalyzer"/>
+
+        <!-- Notification group for quality score balloon -->
+        <notificationGroup id="Advanced Unit Test Generator"
+                           displayType="BALLOON"
+                           isLogByDefault="true"/>
+
+        <!-- ToolWindow for Visual Scenario Designer (Empty for now until implementation phase) -->
+        <toolWindow id="Test Designer" secondary="true" anchor="right" factoryClass="com.advanced.unittestgenerator.ui.ScenarioDesignerToolWindowFactory"/>
+
+        <!-- Annotator/Line Marker Provider for Visual Test Coverage Explorer will go here -->
+        <codeInsight.lineMarkerProvider language="JAVA" implementationClass="com.advanced.unittestgenerator.ui.CoverageHeatmapLineMarkerProvider"/>
+        <codeInsight.lineMarkerProvider language="kotlin" implementationClass="com.advanced.unittestgenerator.ui.CoverageHeatmapLineMarkerProvider"/>
+
+    </extensions>
+
+    <actions>
+        <!-- Add your actions here -->
+        <action id="com.advanced.unittestgenerator.actions.GenerateSmartTestAction" 
+                class="com.advanced.unittestgenerator.actions.GenerateSmartTestAction" 
+                text="Generate Smart Test" 
+                description="Analyzes the selected class/method and generates JUnit5/Mockito unit tests.">
+            <add-to-group group-id="GenerateGroup" anchor="last"/>
+            <!-- Also available on right click in the editor -->
+            <add-to-group group-id="EditorPopupMenu" anchor="last"/>
+            <!-- Default Shortcut -->
+            <keyboard-shortcut keymap="$default" first-keystroke="ctrl alt shift T"/>
+        </action>
+    </actions>
+</idea-plugin>
